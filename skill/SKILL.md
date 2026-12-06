@@ -30,7 +30,8 @@ Runbook:
 1. Once per terminal app: Screen Recording permission (System Settings > Privacy & Security), needed
    by ffmpeg screen capture AND ScreenCaptureKit. Without it both exit at start and the script says so.
 2. Start (before the call, or the moment it begins):
-   `bash $S/record-start.sh --out <dir> --title <name>` (`--no-video` for audio only; `--mic1 REGEX`,
+   `bash $S/record-start.sh --out <dir> --title <name>` (`--no-video` for audio only; `--system-only` for ONLY
+   the Mac's system audio, no mic and no screen, as Franz asked for on 2026-12-06; `--mic1 REGEX`,
    `--mic2 REGEX`, `--screen REGEX` override the default device-name matches AirPods / MacBook.*Microphone /
    Capture screen). Devices are found by NAME from `ffmpeg -f avfoundation -list_devices true -i ""`, never by
    index (the AirPods index changes). It compiles `sysaudio` on first use (`swiftc -O`), launches ffmpeg and
@@ -43,10 +44,20 @@ Runbook:
    (both values are in the `record.state.stopped-*` file; the start script also prints the offset).
    Result: STEREO 16 kHz, left = me (mic track 1), right = remote (system audio), mp3 chunks of 18 min at
    32 kbps (about 4.3 MB each). `--with-mic2` adds the built-in mic to the left channel only if track 1 is weak.
+   `record-stop.sh` also prints the SHARE of silence per track (stretches of 30 s+ below -60 dB) and warns at 50 %+:
+   the mean level alone hides it (2026-12-06: 1,525 of 1,531 s silent, mean still -39.6 dB).
+   System-only recording (no mix): cut it yourself into mono chunks,
+   `ffmpeg -i <sysaudio.mp4> -ac 1 -ar 16000 -b:a 32k -f segment -segment_time 1080 <dir>/chunks/chunk-%02d.mp3`.
 5. Transcribe: `export OPENROUTER_API_KEY=...` (never hardcoded; the script exits with a clear error if missing), then
    `python3 -I $S/transcribe.py --chunks-dir <dir>/mix --out <dir>/transcript.md --title "..." --language German --participants "Franz Enzenhofer (left channel); Name (right channel)"`.
-   One google/gemini-2.5-flash call per chunk, prompt asks for verbatim `[mm:ss] Name: text` lines and tells Gemini
-   which channel is who. Measured: 17 min = 4.2 MB = 0.046 USD.
+   Default engine (2026-12-06): `microsoft/mai-transcribe-2.5` via OpenRouter `/api/v1/audio/transcriptions`,
+   0.10 USD per audio hour (measured: an 18 min chunk = 0.03 USD in 25 s). Plain text, no speaker names.
+   `--model google/gemini-3.8-flash` for `[mm:ss] Name: text` lines with speakers from the stereo channels
+   (measured 0.03 to 0.04 USD per 18 min chunk). `google/gemini-2.5-flash` answers HTTP 404 since 2026-12.
+   The script measures every chunk first and does NOT send chunks below -60 dB mean: Gemini invents whole
+   conversations for silent audio (2026-12-06: 25 min of digital silence plus one spoken notification came
+   back as a German meeting with named colleagues; MAI and Voxtral both returned only the one real sentence).
+   Never trust a transcript without checking the loudness per minute first.
 
 Lessons:
 * Mono-mixing mic + system audio echoes duplicate lines (the remote voice is on both when speakers are used),
