@@ -1,6 +1,6 @@
 ---
 name: openrouter-transcribe
-description: Use when a long recording (workshop, meeting, interview day, podcast, lecture) must become a complete, reviewed transcript with the right speaker names - "transcribe the recording", "transcript of the workshop", "who said what", "assign speaker names", "Transkript", "Mitschrift aus der Aufnahme" - via OpenRouter, in resumable batches, so that nothing gets lost. Also for recording a session losslessly beforehand. Also for recording a LIVE CALL on this Mac (Teams, Zoom, Meet) incl. with AirPods and transcribing it cheaply - "record this call", "start recording", "record audio and my screen", "AirPods", "Teams call recording", "Call aufnehmen", "Aufnahme starten".
+description: "Turn long recordings (workshop, meeting, call) into a reviewed transcript with speaker names via OpenRouter, in resumable batches; also records live Teams/Zoom/Meet calls. Triggers: \"Transkript\", \"who said what\", \"record this call\"."
 ---
 
 # openrouter-transcribe
